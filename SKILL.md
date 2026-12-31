@@ -2,8 +2,9 @@
 name: bilingual-book-translation
 description: >-
   Use this skill when translating an entire book (especially scanned or image-based PDFs)
-  into publication-grade bilingual Markdown (.md) and/or AsciiDoc (.adoc) editions with
-  consistent terminology, OCR proofreading, parallel chapter workflows, and automated QA.
+  into publication-grade bilingual Markdown (.md), AsciiDoc (.adoc), and mobile reader
+  assets (structured book.json, precompiled HTML, EPUB 3) with consistent terminology,
+  OCR proofreading, parallel chapter workflows, and automated QA.
 ---
 
 # Bilingual Book Translation Workflow
@@ -77,7 +78,7 @@ Before assembling the final book, run the QA audit specified in
 - All footnote references match definitions; zero leftover `<!--`, `[FOOTNOTE]`, or OCR
   garbage glyphs.
 
-## Stage 6: Assemble Markdown & AsciiDoc Deliverables
+## Stage 6: Assemble Markdown, AsciiDoc & Reader Assets
 
 1. **Markdown**: Assemble `<Book>-Bilingual.md` with TOC, Part/Chapter hierarchy, and
    chapter-namespaced footnotes (`[^ch02-1]`) to prevent collisions across chapters. Add a
@@ -87,3 +88,11 @@ Before assembling the final book, run the QA audit specified in
    standalone `<Book>-Bilingual.adoc` using `:doctype: book`, `____` quote blocks,
    `[verse]` blocks, unconstrained italics `__...__`, and shared inline footnotes
    (`footnote:id[...]` / `footnote:id[]`).
+3. **Reader Assets (`dist/`)** (for iOS / Web / E-Reader apps): Run
+   [build_reader_assets.py](./scripts/build_reader_assets.py) to compile:
+   - `dist/book.json` (`schemaVersion: "1.0"`, per-block `{id, type, en, zh, footnotes}` for
+     native SwiftUI/UIKit `Codable` readers)
+   - `dist/<Book>-Bilingual.html` (standalone responsive HTML with bilingual/EN/ZH toggle,
+     light/sepia/dark themes, and `WKWebView` JS control hooks)
+   - `dist/<Book>-Bilingual.epub` (EPUB 3 via `pandoc` with chapter-split XHTML and
+     bilingual CSS; pass `--skip-epub` if `pandoc` is unavailable)
